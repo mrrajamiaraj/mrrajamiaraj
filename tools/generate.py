@@ -111,7 +111,8 @@ def language_shares(user, top=5):
     return shares + ([("Other", rest)] if rest > 0.0005 else [])
 
 
-def draw_stats(user, theme):
+def draw_stats(user, theme, small=False):
+    """Totals and languages. The small version stacks them so phones can read the labels."""
     repos = user["repositories"]
     stars = sum(r["stargazerCount"] for r in repos["nodes"])
     figures = [
@@ -122,26 +123,41 @@ def draw_stats(user, theme):
     if stars:
         figures.append((stars, "stars received"))
 
-    width, height, pad = 1200, 236, 48
-    body, step = [], (width - 2 * pad) / len(figures)
-    for i, (value, label) in enumerate(figures):
-        x = pad + i * step
-        body.append(text(f"{value:,}", x, 84, 50, theme["ink"], "display"))
-        body.append(text(label, x, 114, 21, theme["muted"]))
-
     shares = language_shares(user)
+    if small:
+        width, pad, across, figure, label_size, legend = 640, 40, 2, 58, 26, 25
+        row, bar_y, bar_h = 112, 0, 18
+    else:
+        width, pad, across, figure, label_size, legend = 1200, 48, len(figures), 50, 21, 20
+        row, bar_y, bar_h = 0, 146, 14
+
+    body, step = [], (width - 2 * pad) / across
+    places = [(0, i) for i in range(len(figures))]
+    if small:  # the yearly total gets a line of its own
+        places = [(0, 0)] + [((i - 1) // 2 + 1, (i - 1) % 2) for i in range(1, len(figures))]
+    for (value, label), (line, column) in zip(figures, places):
+        x, y = pad + column * step, 84 + line * row
+        body.append(text(f"{value:,}", x, y, figure, theme["ink"], "display"))
+        body.append(text(label, x, y + (36 if small else 30), label_size, theme["muted"]))
+    if small:
+        bar_y = 84 + places[-1][0] * row + 70
+
     x, bar = pad, width - 2 * pad
-    body.append(f'<clipPath id="b"><rect x="{pad}" y="146" width="{bar}" height="14" rx="7"/></clipPath><g clip-path="url(#b)">')
+    body.append(f'<clipPath id="b"><rect x="{pad}" y="{bar_y}" width="{bar}" height="{bar_h}" rx="{bar_h // 2}"/></clipPath><g clip-path="url(#b)">')
     for (name, share), colour in zip(shares, theme["bars"]):
-        body.append(f'<rect x="{x:.1f}" y="146" width="{bar * share + 0.5:.1f}" height="14" fill="{colour}"/>')
+        body.append(f'<rect x="{x:.1f}" y="{bar_y}" width="{bar * share + 0.5:.1f}" height="{bar_h}" fill="{colour}"/>')
         x += bar * share
     body.append("</g>")
-    x = pad
-    for (name, share), colour in zip(shares, theme["bars"]):
+    dot = 17 if small else 13
+    x, y = pad, bar_y + bar_h + (44 if small else 41)
+    for i, ((name, share), colour) in enumerate(zip(shares, theme["bars"])):
         label = f"{name} {share:.0%}" if share >= 0.01 else f"{name} <1%"
-        body.append(f'<rect x="{x:.1f}" y="188" width="13" height="13" rx="3.5" fill="{colour}"/>')
-        body.append(text(label, x + 21, 201, 20, theme["ink"]))
-        x += 21 + text_width(label, 20) + 30
+        if small:
+            x, y = pad + (i % 2) * step, bar_y + bar_h + 46 + (i // 2) * 42
+        body.append(f'<rect x="{x:.1f}" y="{y - dot}" width="{dot}" height="{dot}" rx="3.5" fill="{colour}"/>')
+        body.append(text(label, x + dot + 8, y, legend, theme["ink"]))
+        x += 21 + text_width(label, legend) + 30
+    height = y + 34 if small else 236
 
     spoken = ", ".join(f"{value:,} {label}" for value, label in figures)
     languages = ", ".join(f"{name} {share:.0%}" for name, share in shares)
@@ -149,30 +165,32 @@ def draw_stats(user, theme):
                 f"{spoken}. Code in public repositories by size: {languages}.", "".join(body), theme)
 
 
-def draw_snake(user, theme):
-    """A snake visits every day of the last year in order and eats the active ones."""
+def draw_snake(user, theme, small=False):
+    """A snake visits every day in order and eats the active ones. Phones get the last six months."""
     calendar = user["contributionsCollection"]["contributionCalendar"]
-    weeks = calendar["weeks"]
-    cell, gap, left, top = 15, 5.2, 0, 62
+    weeks = calendar["weeks"][-26:] if small else calendar["weeks"]
+    cell, gap, top = (17, 4.8, 78) if small else (15, 5.2, 62)
     pitch = cell + gap
-    width, height = 1200, 238
+    width, height = (640, 278) if small else (1200, 238)
+    title_size, month_size = (28, 22) if small else (21, 16)
     left = (width - len(weeks) * pitch + gap) / 2
 
     days = {(w, d["weekday"]): d for w, week in enumerate(weeks) for d in week["contributionDays"]}
     # Down one column, up the next, so the snake never jumps.
     route = [(w, r if w % 2 == 0 else 6 - r) for w in range(len(weeks)) for r in range(7)]
-    length, seconds = 7, 44
+    length, seconds = 7, 22 if small else 44
     steps = len(route) + length
 
     css, body = [], []
-    body.append(text("The last year, one day at a time", left, 38, 21, theme["ink"]))
+    body.append(text("The last six months" if small else "The last year, one day at a time",
+                     left, top - 24, title_size, theme["ink"]))
     month = None
     for w, week in enumerate(weeks):
         name = week["contributionDays"][0]["date"][5:7]
         if name != month and w < len(weeks) - 2:
             if month is not None or week["contributionDays"][0]["date"][8:] <= "07":
                 label = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[int(name) - 1]
-                body.append(text(label, left + w * pitch, top + 7 * pitch + 15, 16, theme["muted"]))
+                body.append(text(label, left + w * pitch, top + 7 * pitch + month_size - 1, month_size, theme["muted"]))
             month = name
 
     for step, (w, r) in enumerate(route):
@@ -209,7 +227,8 @@ def draw_snake(user, theme):
 
     clip = f'<clipPath id="k"><rect width="{width}" height="{height}" rx="16"/></clipPath>'
     return card(width, height, "Contribution snake",
-                f"{calendar['totalContributions']:,} contributions in the last year, shown as a calendar. "
+                f"{calendar['totalContributions']:,} contributions in the last year"
+                f"{', with the last six months' if small else ''} shown as a calendar. "
                 "A snake moves through it and eats the active days.",
                 f'{clip}<g clip-path="url(#k)">{"".join(body)}</g>', theme, "".join(css))
 
@@ -219,8 +238,9 @@ def main():
     user = fetch(login, os.environ["GITHUB_TOKEN"])
     out.mkdir(parents=True, exist_ok=True)
     for name, theme in THEMES.items():
-        (out / f"stats-{name}.svg").write_text(draw_stats(user, theme), encoding="utf-8")
-        (out / f"snake-{name}.svg").write_text(draw_snake(user, theme), encoding="utf-8")
+        for suffix, small in (("", False), ("-small", True)):
+            (out / f"stats{suffix}-{name}.svg").write_text(draw_stats(user, theme, small), encoding="utf-8")
+            (out / f"snake{suffix}-{name}.svg").write_text(draw_snake(user, theme, small), encoding="utf-8")
 
 
 if __name__ == "__main__":

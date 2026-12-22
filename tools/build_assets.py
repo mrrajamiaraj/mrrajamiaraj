@@ -1,4 +1,4 @@
-"""Draws the static artwork in assets/: the banner, introduction, divider and footer.
+"""Draws the static artwork in assets/: the banner, introduction, skills and footer.
 
 GitHub shows README images without scripts, web fonts or outside files, so all lettering is
 converted to outlines and all motion is plain CSS. Each file stops moving when the visitor asks
@@ -19,6 +19,8 @@ import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
+
+from outlines import compact
 
 OUT = Path(__file__).resolve().parents[1] / "assets"
 FONTS = Path(sys.argv[1] if len(sys.argv) > 1 else "node_modules/@fontsource")
@@ -61,12 +63,12 @@ class Face:
 
     def path(self, text, size, x, y, tracking=0.0):
         k = size / self.upm
-        pen = SVGPathPen(self.glyphs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
+        pen = SVGPathPen(self.glyphs, ntos=lambda v: f"{v:.2f}")
         for info, pos in self.shape(text):
             glyph = self.glyphs[self.order[info.codepoint]]
             glyph.draw(TransformPen(pen, (k, 0, 0, -k, x + pos.x_offset * k, y - pos.y_offset * k)))
             x += pos.x_advance * k + tracking
-        return pen.getCommands()
+        return compact(pen.getCommands())
 
 
 DISPLAY = Face("bricolage-grotesque", 700)
@@ -84,9 +86,8 @@ def svg(width, height, title, desc, css, body, defs=""):
     )
 
 
-def hero(t):
-    """Left: who. Right: a small network that reads from and writes to a grid of memory cells."""
-    w, h = 1200, 380
+def network(t):
+    """A small network that reads from and writes to a grid of memory cells."""
     rng = random.Random(7)
     parts = []
 
@@ -133,27 +134,50 @@ def hero(t):
         rest = 0.9 if i in lit else 0
         parts.append(f'<rect class="m" x="{x}" y="{y}" width="{cell}" height="{cell}" rx="6" fill="{colour}" '
                      f'style="opacity:{rest};animation-delay:{-rng.uniform(0, 9):.1f}s"/>')
+    return parts
 
-    left = 64
-    prompt = "raj@nsu:~$ "
-    parts.append(f'<path fill="{t["muted"]}" d="{MONO.path(prompt, 19, left, 104)}"/>')
-    px = left + MONO.width(prompt, 19)
-    parts.append(f'<path fill="{t["cyan"]}" d="{MONO.path("whoami", 19, px, 104)}"/>')
-    cx = px + MONO.width("whoami", 19) + 7
-    parts.append(f'<rect class="c" x="{cx:.0f}" y="88" width="10" height="20" rx="1.5" fill="{t["cyan"]}"/>')
-    parts.append(f'<path fill="{t["ink"]}" d="{DISPLAY.path("Md. Raja Mia Raj", 71, left - 4, 188, -1.2)}"/>')
-    parts.append(f'<path fill="{t["ink"]}" d="{TEXT.path("Research Assistant and software engineer", 27, left, 240)}"/>')
-    parts.append(f'<path fill="{t["muted"]}" d="{TEXT.path("Language models with memory, healthcare AI,", 22, left, 284)}"/>')
-    parts.append(f'<path fill="{t["muted"]}" d="{TEXT.path("and web products that people use", 22, left, 313)}"/>')
 
-    css = (
-        ".p{stroke-dasharray:14 186;stroke-dashoffset:14;animation:p 7.2s linear infinite}"
-        "@keyframes p{0%{stroke-dashoffset:14}45%,100%{stroke-dashoffset:-100}}"
-        ".n{animation:n 6.3s ease-in-out infinite}@keyframes n{0%,100%{opacity:.35}50%{opacity:1}}"
-        ".m{animation:m 9s ease-in-out infinite}@keyframes m{0%,100%{opacity:.06}12%,38%{opacity:.92}62%{opacity:.06}}"
-        ".c{animation:c 1.6s steps(1) infinite}@keyframes c{60%{opacity:0}}"
-        ".g{animation:g 16s ease-in-out infinite alternate}@keyframes g{to{transform:translate(-120px,50px)}}"
-    )
+HERO_CSS = (
+    ".p{stroke-dasharray:14 186;stroke-dashoffset:14;animation:p 7.2s linear infinite}"
+    "@keyframes p{0%{stroke-dashoffset:14}45%,100%{stroke-dashoffset:-100}}"
+    ".n{animation:n 6.3s ease-in-out infinite}@keyframes n{0%,100%{opacity:.35}50%{opacity:1}}"
+    ".m{animation:m 9s ease-in-out infinite}@keyframes m{0%,100%{opacity:.06}12%,38%{opacity:.92}62%{opacity:.06}}"
+    ".c{animation:c 1.6s steps(1) infinite}@keyframes c{60%{opacity:0}}"
+    ".g{animation:g 16s ease-in-out infinite alternate}@keyframes g{to{transform:translate(-120px,50px)}}"
+)
+
+
+def hero(t, small=False):
+    """Who, beside the network. On phones the network moves below so the words can be larger."""
+    w, h = (640, 640) if small else (1200, 380)
+    left = 40 if small else 64
+    mono, prompt_y = (24, 72) if small else (19, 104)
+    if small:
+        lines = [(DISPLAY, "Md. Raja Mia Raj", 74, left - 4, 158, "ink"),
+                 (TEXT, "Research Assistant and", 33, left, 212, "ink"),
+                 (TEXT, "software engineer", 33, left, 253, "ink"),
+                 (TEXT, "Language models with memory,", 28, left, 304, "muted"),
+                 (TEXT, "healthcare AI, and web products", 28, left, 340, "muted")]
+        parts = [f'<g transform="translate(-588 292)">{"".join(network(t))}</g>']
+        glow = '<ellipse class="g" cx="420" cy="470" rx="380" ry="260" fill="url(#r)"/>'
+    else:
+        lines = [(DISPLAY, "Md. Raja Mia Raj", 71, left - 4, 188, "ink"),
+                 (TEXT, "Research Assistant and software engineer", 27, left, 240, "ink"),
+                 (TEXT, "Language models with memory, healthcare AI,", 22, left, 284, "muted"),
+                 (TEXT, "and web products that people use", 22, left, 313, "muted")]
+        parts = network(t)
+        glow = '<ellipse class="g" cx="960" cy="150" rx="430" ry="300" fill="url(#r)"/>'
+
+    x = left
+    for word, colour in (("raj@nsu:~$ ", "muted"), ("whoami", "cyan")):
+        parts.append(f'<path fill="{t[colour]}" d="{MONO.path(word, mono, x, prompt_y)}"/>')
+        x += MONO.width(word, mono)
+    parts.append(f'<rect class="c" x="{x + 7:.0f}" y="{prompt_y - 0.84 * mono:.0f}" width="{mono * 0.52:.0f}" '
+                 f'height="{mono * 1.05:.0f}" rx="1.5" fill="{t["cyan"]}"/>')
+    for face, line, size, lx, y, colour in lines:
+        tracking = -1.2 if face is DISPLAY else 0
+        parts.append(f'<path fill="{t[colour]}" d="{face.path(line, size, lx, y, tracking)}"/>')
+
     defs = (
         f'<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{t["bg0"]}"/>'
         f'<stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>'
@@ -161,10 +185,85 @@ def hero(t):
         f'<stop offset="1" stop-color="{t["blue"]}" stop-opacity="0"/></radialGradient>'
         f'<clipPath id="k"><rect width="{w}" height="{h}" rx="20"/></clipPath>'
     )
-    body = (f'<g clip-path="url(#k)"><rect width="{w}" height="{h}" fill="url(#b)"/>'
-            f'<ellipse class="g" cx="960" cy="150" rx="430" ry="300" fill="url(#r)"/>{"".join(parts)}</g>')
+    body = f'<g clip-path="url(#k)"><rect width="{w}" height="{h}" fill="url(#b)"/>{glow}{"".join(parts)}</g>'
     return svg(w, h, "Md. Raja Mia Raj, Research Assistant and software engineer",
-               "Pulses travel through a small neural network and light up cells in a memory grid.", css, body, defs)
+               "Pulses travel through a small neural network and light up cells in a memory grid.", HERO_CSS, body, defs)
+
+
+# Each icon is drawn on a 48 by 48 grid: plain strokes first, then the accent that slowly brightens.
+SKILLS = [
+    ("Languages", "Python, TypeScript, JavaScript, SQL, C++, Kotlin, PHP",
+     "M16 13L6 24L16 35M32 13L42 24L32 35", "M27 9L21 39"),
+    ("Machine learning", "scikit-learn, pandas, NumPy, FastAPI, Streamlit",
+     "M12 15L21 10M12 17L21 23M12 32L21 26M12 34L21 39M27 11L36 21M27 24H35M27 38L36 27"
+     "M5 15a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 33a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"
+     "M20.5 8.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M20.5 24.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"
+     "M20.5 40.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0", "M35 24.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0"),
+    ("Web", "React, Next.js, Tailwind CSS, HTML, CSS",
+     "M10 8H38a5 5 0 0 1 5 5V35a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5ZM5 17H43M11 12.5H11.100M16 12.5H16.100",
+     "M20 23L34 28L28 30L26 36Z"),
+    ("Data", "PostgreSQL, Supabase, MySQL",
+     "M8 11.5a16 6 0 1 0 32 0a16 6 0 1 0-32 0M8 11.5V36.5a16 6 0 0 0 32 0V11.5", "M8 24a16 6 0 0 0 32 0"),
+    ("Desktop and mobile", "PyQt5, Jetpack Compose",
+     "M25 33H8a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4H36a4 4 0 0 1 4 4V14M12 40H25M18.5 33V40",
+     "M33 19H41a3 3 0 0 1 3 3V38a3 3 0 0 1-3 3H33a3 3 0 0 1-3-3V22a3 3 0 0 1 3-3ZM36 36H38"),
+    ("Tools", "Git, GitHub Actions, Docker, Playwright, pytest, Vercel",
+     "M9 10a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M9 38a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M13.5 14.5V33.5",
+     "M30 14a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M34.5 18.5C34.5 27 24 25 13.5 30"),
+    ("In private research work", "PyTorch, Hugging Face Transformers",
+     "M13 21H35a4 4 0 0 1 4 4V37a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V25a4 4 0 0 1 4-4ZM15 21V15a9 9 0 0 1 18 0V21",
+     "M24 29V33.5"),
+]
+
+
+def wrap(face, words, size, limit):
+    lines = [""]
+    for word in words.split(" "):
+        longer = f"{lines[-1]} {word}".strip()
+        if face.width(longer, size) > limit and lines[-1]:
+            lines.append(word)
+        else:
+            lines[-1] = longer
+    return lines
+
+
+def skills(t, small=False):
+    """Tools grouped by what they are for. Icons are original; no logos and no made-up percentages."""
+    if small:
+        w, pad, columns, name_size, tool_size, leading, icon = 640, 36, 1, 30, 27, 36, 1.25
+    else:
+        w, pad, columns, name_size, tool_size, leading, icon = 1200, 48, 3, 25, 21, 29, 1.0
+    gutter = 36
+    column = (w - 2 * pad - (columns - 1) * gutter) / columns
+    inset = 48 * icon + 20
+    parts, y = [], pad - 4
+    rows = [SKILLS[i:i + columns] for i in range(0, len(SKILLS), columns)]
+    for r, row in enumerate(rows):
+        if r:
+            parts.append(f'<path d="M{pad} {y}H{w - pad}" stroke="{t["line"]}" stroke-opacity=".6"/>')
+            y += 30
+        tallest = 0
+        for c, (name, tools, base, accent) in enumerate(row):
+            x = pad + c * (column + gutter)
+            wide = w - pad - x if len(row) == 1 else column
+            lines = wrap(TEXT, tools, tool_size, wide - inset)
+            parts.append(
+                f'<g transform="translate({x:g} {y}) scale({icon})" fill="none" stroke-width="2.6" '
+                f'stroke-linecap="round" stroke-linejoin="round"><path stroke="{t["blue"]}" d="{base}"/>'
+                f'<path class="a" stroke="{t["cyan"]}" d="{accent}" '
+                f'style="animation-delay:{-(r * columns + c) * 0.9:.1f}s"/></g>')
+            parts.append(f'<path fill="{t["ink"]}" d="{DISPLAY.path(name, name_size, x + inset, y + name_size * 0.86)}"/>')
+            for i, line in enumerate(lines):
+                base_y = y + name_size * 0.86 + leading * (i + 1) + 3
+                parts.append(f'<path fill="{t["muted"]}" d="{TEXT.path(line, tool_size, x + inset, base_y)}"/>')
+            tallest = max(tallest, 48 * icon, name_size * 0.86 + leading * len(lines) + 9)
+        y = round(y + tallest + 26)
+    h = y + pad - 36
+    css = ".a{animation:a 6.3s ease-in-out infinite}@keyframes a{0%,100%{opacity:.4}45%{opacity:1}}"
+    frame = (f'<rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="16" fill="{t["bg0"]}" '
+             f'stroke="{t["line"]}" stroke-width="1.5"/>')
+    spoken = ". ".join(f"{name}: {tools}" for name, tools, _, _ in SKILLS) + "."
+    return svg(w, h, "Skills", spoken, css, frame + "".join(parts))
 
 
 LINES = [
@@ -255,7 +354,8 @@ if __name__ == "__main__":
     glyphs = {"display": glyph_table(DISPLAY), "text": glyph_table(TEXT)}
     Path(__file__).with_name("glyphs.json").write_text(json.dumps(glyphs, separators=(",", ":")))
     for name, theme in THEMES.items():
-        files = {"hero": hero(theme), "typing": typing(theme), "divider": strip(theme),
+        files = {"hero": hero(theme), "hero-small": hero(theme, small=True), "typing": typing(theme),
+                 "skills": skills(theme), "skills-small": skills(theme, small=True),
                  "footer": strip(theme, footer=True)}
         for kind, text in files.items():
             path = OUT / f"{kind}-{name}.svg"

@@ -21,11 +21,12 @@
 | Change how often they update | Edit the `cron` line in `update-cards.yml` |
 | Stop a workflow | Actions tab, choose it, open the **…** menu, **Disable workflow** |
 | Change colours | Edit `THEMES` in `tools/generate.py` (cards) and `tools/build_assets.py` (banner) |
+| Change the skills | Edit `SKILLS` in `tools/build_assets.py`, redraw as below, and change the text list in `README.md` to match |
 | Change the rotating lines or banner text | Edit `tools/build_assets.py`, run it as described at the top of the file, and commit the new `assets/` |
 
 ## Files
 
-- `assets/` holds the drawings that do not change by themselves, each in a dark and a light version
+- `assets/` holds the drawings that do not change by themselves, each in a dark and a light version. Names with `-small` are for screens up to 640 pixels wide
 - `tools/glyphs.json` holds letter outlines, so the daily job needs no fonts and no packages
 
 The lettering uses Bricolage Grotesque and JetBrains Mono, both under the SIL Open Font License 1.1.

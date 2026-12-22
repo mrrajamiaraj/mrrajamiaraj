@@ -47,6 +47,11 @@ def check_readme():
     for light in re.findall(r'src="([^"]+-light\.svg)"', text):
         if light.replace("-light", "-dark") not in text:
             problems.append(f"no dark version for {light}")
+    drawn = ET.parse(ROOT / "assets" / "skills-light.svg").getroot().findtext(f"{SVG}desc")
+    for area, tools in re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", text, re.M):
+        if text.index(f"| {area} |") > text.index("## Skills") and set(area) != {"-"} and area != "Area":
+            if f"{area}: {tools}." not in drawn:
+                problems.append(f'the skills picture and the text list differ at "{area}"')
     return problems
 
 

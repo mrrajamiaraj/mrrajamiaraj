@@ -1,4 +1,6 @@
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/hero-small-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/hero-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
   <img src="assets/hero-light.svg" width="100%" alt="Md. Raja Mia Raj, Research Assistant and software engineer. Language models with memory, healthcare AI, and web products that people use.">
 </picture>
@@ -12,13 +14,14 @@
 
 <p align="center">
   <a href="https://mrrajamiaraj.github.io"><b>Portfolio</b></a> &nbsp;|&nbsp;
+  <a href="https://www.linkedin.com/in/rajamiaraj"><b>LinkedIn</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/mrrajamiaraj?tab=repositories"><b>All repositories</b></a> &nbsp;|&nbsp;
   <a href="https://nsusc.org"><b>Live project: nsusc.org</b></a>
 </p>
 
 ## About me
 
-I'm a final-year Computer Science and Engineering student at North South University in Dhaka, Bangladesh. I work as a Research Assistant in the medical sector and have been a Teaching Assistant for four semesters.
+I'm a Computer Science and Engineering student at North South University in Dhaka, Bangladesh. I'm a Research Assistant in the medical sector and a Teaching Assistant for five undergraduate courses. Since August 2026 I've also supported cardiology research at Bangladesh Specialized Hospital.
 
 I like problems where research meets something people actually open and use: a classifier with an API that rejects bad input, or a club website that its members can run without me.
 
@@ -52,7 +55,15 @@ My research code is not public yet. The healthcare project below is coursework t
 
 ## Skills
 
-Everything here except the last row appears in the public repositories on this account.
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/skills-small-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/skills-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/skills-dark.svg">
+  <img src="assets/skills-light.svg" width="100%" alt="Skills in seven groups. The same list follows as text.">
+</picture>
+
+<details>
+<summary>The same list as text</summary>
 
 | Area | Tools |
 |---|---|
@@ -64,20 +75,31 @@ Everything here except the last row appears in the public repositories on this a
 | Tools | Git, GitHub Actions, Docker, Playwright, pytest, Vercel |
 | In private research work | PyTorch, Hugging Face Transformers |
 
+</details>
+
+<sub>Everything except the private research tools appears in the public repositories on this account.</sub>
+
 ## Experience
 
-- **Research Assistant**, medical sector
-- **Teaching Assistant**, North South University, four semesters across five courses, including mathematics
-- **Media Lead**, IEEE Women in Engineering student group
+| Role | Where | Since |
+|---|---|---|
+| **Primary Researcher**<br>Cardiology research with ECG and coronary angiography data | Bangladesh Specialized Hospital | August 2026 |
+| **Research Assistant**<br>Collects, analyses and visualises data for medical research | North South University | January 2025 |
+| **Teaching Assistant**<br>Grading, tutorials, class materials and exams for five courses | North South University | January 2025 |
+| **Media Lead**<br>Women in Engineering group | IEEE NSU Student Branch | March 2026 |
 
 ## Activity
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/stats-small-dark.svg">
+  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/stats-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/stats-dark.svg">
   <img src="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/stats-light.svg" width="100%" alt="Contributions in the last year, merged pull requests, public repositories, and languages by code size">
 </picture>
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/snake-small-dark.svg">
+  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/snake-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/snake-dark.svg">
   <img src="https://raw.githubusercontent.com/mrrajamiaraj/mrrajamiaraj/output/snake-light.svg" width="100%" alt="Contribution calendar for the last year, with a snake that eats the active days">
 </picture>
@@ -86,7 +108,7 @@ Everything here except the last row appears in the public repositories on this a
 
 ## Get in touch
 
-If you're working on language models, medical AI, or a product that needs someone who can do both the research and the build, I'd like to hear about it. [Open an issue here](https://github.com/mrrajamiaraj/mrrajamiaraj/issues/new?title=Hello) and I'll reply.
+If you're working on language models, medical AI, or a product that needs someone who can do both the research and the build, I'd like to hear about it. Message me on [LinkedIn](https://www.linkedin.com/in/rajamiaraj) or [open an issue here](https://github.com/mrrajamiaraj/mrrajamiaraj/issues/new?title=Hello).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg">
