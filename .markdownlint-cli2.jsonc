@@ -1,0 +1,9 @@
+{
+  "config": {
+    "MD013": false, // long lines are fine
+    "MD033": false, // GitHub needs HTML for light and dark images
+    "MD041": false, // the page starts with the banner, not a heading
+    "MD060": false  // table columns need not line up in the source
+  },
+  "ignores": ["node_modules"]
+}

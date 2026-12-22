@@ -1,0 +1,61 @@
+name: Update cards
+
+# Redraws the stats and contribution snake from GitHub's API and saves them on the "output"
+# branch. Nothing is committed when the drawings have not changed. See docs/automation.md.
+on:
+  schedule:
+    - cron: "17 19 * * *" # 01:17 in Dhaka
+  push:
+    branches: [main]
+    paths: [tools/generate.py, tools/glyphs.json, .github/workflows/update-cards.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-cards
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to push to the output branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Draw the cards
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LOGIN: ${{ github.repository_owner }}
+        run: |
+          for attempt in 1 2 3; do
+            python3 tools/generate.py "$LOGIN" output && break
+            [ "$attempt" = 3 ] && { echo "::error::GitHub's API did not answer. The old cards stay in place."; exit 1; }
+            sleep $((attempt * 20))
+          done
+          python3 tools/validate.py output
+
+      - name: Save them if they changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin output > /dev/null; then
+            git fetch --depth 1 origin output
+            git worktree add ../published FETCH_HEAD
+          else
+            git worktree add --detach ../published
+            git -C ../published checkout --orphan output
+            git -C ../published rm -rfq .
+          fi
+          cp output/*.svg ../published/
+          cd ../published
+          git add -- *.svg
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -qm "Update profile cards"
+            git push origin HEAD:refs/heads/output
+          fi
