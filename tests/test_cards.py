@@ -1,6 +1,7 @@
 """The cards are drawn from made-up numbers here; nothing in this file is published."""
 
 import datetime
+import re
 import sys
 import tempfile
 import unittest
@@ -39,8 +40,9 @@ class Cards(unittest.TestCase):
 
     def test_both_cards_are_valid_in_both_themes(self):
         for theme in generate.THEMES.values():
-            self.check(generate.draw_stats(sample(), theme))
-            self.check(generate.draw_snake(sample(), theme))
+            for small in (False, True):
+                self.check(generate.draw_stats(sample(), theme, small))
+                self.check(generate.draw_snake(sample(), theme, small))
 
     def test_empty_account_still_draws(self):
         user = sample(active_every=0, languages=())
@@ -51,6 +53,21 @@ class Cards(unittest.TestCase):
         # Otherwise the workflow would commit every day for no reason.
         for draw in (generate.draw_stats, generate.draw_snake):
             self.assertEqual(draw(sample(), generate.THEMES["dark"]), draw(sample(), generate.THEMES["dark"]))
+
+    def test_phone_cards_keep_every_label_inside_the_frame(self):
+        user = sample(stars=1234, languages=[(name, 10) for name in ("Jupyter Notebook", "TypeScript", "PLpgSQL", "JavaScript", "C++", "C")])
+        svg = generate.draw_stats(user, generate.THEMES["dark"], small=True)
+        width, height = map(float, re.search(r'viewBox="0 0 (\S+) (\S+)"', svg).groups())
+        for x, y, size, glyphs in re.findall(r'translate\((\S+) (\S+)\) scale\((\S+)\)">(.*?)</g>', svg):
+            start = max([float(v) for v in re.findall(r"translate\((\d+)\)", glyphs)] or [0])
+            self.assertLess(float(x) + (start + 600) * float(size), width)
+            self.assertLess(float(y), height)
+
+    def test_phone_calendar_covers_the_last_26_weeks(self):
+        user = sample(active_every=1)
+        recent = user["contributionsCollection"]["contributionCalendar"]["weeks"][-26:]
+        active = sum(d["contributionLevel"] != "NONE" for w in recent for d in w["contributionDays"])
+        self.assertEqual(generate.draw_snake(user, generate.THEMES["dark"], small=True).count("@keyframes e"), active)
 
     def test_markup_is_left_out_of_the_language_shares(self):
         shares = dict(generate.language_shares(sample()))
