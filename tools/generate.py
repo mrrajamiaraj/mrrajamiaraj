@@ -165,7 +165,7 @@ def draw_snake(user, theme):
     steps = len(route) + length
 
     css, body = [], []
-    body.append(text(f"{calendar['totalContributions']:,} contributions in the last year", left, 38, 21, theme["ink"]))
+    body.append(text("The last year, one day at a time", left, 38, 21, theme["ink"]))
     month = None
     for w, week in enumerate(weeks):
         name = week["contributionDays"][0]["date"][5:7]
